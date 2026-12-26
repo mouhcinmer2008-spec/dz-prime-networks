@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DZ PRIME NETWORKS — منظومة تسيير الشبكات والكفاءات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#061020', 900: '#0B1F3A', 800: '#122C52', 700: '#1D3F72' },
+            gold: { 400: '#E2C266', 500: '#C9A227', 600: '#A3801A' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: #f1f5f9; color: #0f172a; }
+    .nav-item { transition: all .2s; }
+    .nav-active { background: linear-gradient(90deg, rgba(201,162,39,0.18), rgba(201,162,39,0.03)); color: #E2C266 !important; border-right: 3px solid #C9A227; }
+    .card-hover { transition: transform .2s, box-shadow .2s, border-color .2s; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(11,31,58,0.12); border-color: rgba(201,162,39,0.6); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Sidebar -->
+  <aside class="w-full lg:w-72 bg-navy-950 text-white flex-shrink-0 flex flex-col justify-between shadow-2xl z-30">
+    <div>
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-black text-xl shadow-lg">
+            <i class="fa-solid fa-network-wired"></i>
+          </div>
+          <div>
+            <div class="font-black text-sm tracking-wide text-white">DZ PRIME <span class="text-gold-400">NETWORKS</span></div>
+            <div class="text-[10px] text-slate-400 font-semibold">حوكمة مركزية • تنفيذ لامركزي</div>
+          </div>
+        </div>
+        <button onclick="document.getElementById('sb-menu').classList.toggle('hidden')" class="lg:hidden p-2 text-slate-300">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+
+      <!-- RBAC Role Simulator -->
+      <div class="p-4 border-b border-white/10 bg-navy-900/60">
+        <label class="text-[10px] text-gold-400 font-bold block mb-1.5"><i class="fa-solid fa-fingerprint ml-1"></i> محاكي الصلاحيات (RBAC):</label>
+        <select id="role-switcher" onchange="changeRole(this.value)" class="w-full bg-navy-950 border border-gold-500/30 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
+          <option value="super_admin">الإدارة العليا (تحكم شامل)</option>
+          <option value="executive">الإدارة التنفيذية المركزية</option>
+          <option value="net_lead">مسؤول شبكة (السفراء الجامعيون)</option>
+          <option value="member">عضو نشط (عرض وتنفيذ)</option>
+        </select>
+      </div>
+
+      <nav id="sb-menu" class="hidden lg:block p-3 space-y-1 text-xs font-bold">
+        <button onclick="openTab('dashboard')" id="nav-dashboard" class="nav-item nav-active w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 text-slate-300 hover:bg-white/5">
+          <i class="fa-solid fa-gauge-high w-4 text-center"></i> لوحة القيادة المركزية
+        </button>
+        <button onclick="openTab('networks')" id="nav-networks" class="nav-item w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 text-slate-300 hover:bg-white/5">
+          <i class="fa-solid fa-sitemap w-4 text-center"></i> الشبكات التسع (9)
+        </button>
+        <button onclick="openTab('memberships')" id="nav-memberships" class="nav-item w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 text-slate-300 hover:bg-white/5">
+          <i class="fa-solid fa-user-plus w-4 text-center"></i> العضويات والاستقطاب
+        </button>
+        <button onclick="openTab('tasks')" id="nav-tasks" class="nav-item w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 text-slate-300 hover:bg-white/5">
+          <i class="fa-solid fa-columns w-4 text-center"></i> المهام والمشاريع (Kanban + RACI)
+        </button>
+        <button onclick="openTab('events')" id="nav-events" class="nav-item w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 text-slate-300 hover:bg-white/5">
+          <i class="fa-solid fa-calendar-check w-4 text-center"></i> الأنشطة والفعاليات
+        </button>
+        <button onclick="openTab('reports')" id="nav-reports" class="nav-item w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 text-slate-300 hover:bg-white/5">
+          <i class="fa-solid fa-chart-column w-4 text-center"></i> التقارير وقياس الأداء
+        </button>
+        <button onclick="openTab('security')" id="nav-security" class="nav-item w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 text-slate-300 hover:bg-white/5">
+          <i class="fa-solid fa-shield-halved w-4 text-center"></i> الأمن، الصلاحيات وAudit Logs
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
+      <span><i class="fa-solid fa-circle text-emerald-400 text-[8px] ml-1"></i> API Ready v1.0</span>
+      <button onclick="resetData()" class="hover:text-gold-400 font-bold"><i class="fa-solid fa-rotate-right ml-1"></i> ضبط</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+    <!-- Top Header -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 id="hdr-title" class="text-lg sm:text-xl font-black text-navy-900">لوحة القيادة المركزية</h1>
+          <span id="role-badge" class="px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-400 text-[10px] font-bold">الإدارة العليا</span>
+        </div>
+        <p id="hdr-sub" class="text-xs text-slate-500 mt-0.5">متابعة حية لأداء الشبكات التسع، العضويات، والمشاريع عبر التراب الوطني</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 text-slate-400 text-xs"></i>
+          <input id="search-input" oninput="renderAll(this.value)" type="text" placeholder="بحث مركزي..." class="pr-8 pl-3 py-2 rounded-xl border border-slate-200 text-xs w-44 sm:w-60 focus:outline-none focus:border-navy-700" />
+        </div>
+        <button onclick="openTab('memberships')" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-extrabold transition shadow-sm">
+          <i class="fa-solid fa-plus ml-1"></i> طلب عضوية
+        </button>
+      </div>
+    </div>
+
+    <!-- Role Isolation Notice (shown for Network Lead) -->
+    <div id="isolation-banner" class="hidden mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-2.5">
+      <i class="fa-solid fa-lock text-amber-600 text-base"></i>
+      <span>وضع عزل البيانات مفعل (RBAC): بصفتك مسؤول "شبكة السفراء الجامعيين"، يمكنك إدارة بيانات شبكتك فقط ولا يمكنك الاطلاع على بيانات الشبكات الأخرى دون صلاحية صريحة.</span>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between text-xs font-bold text-slate-500 mb-2"><span>إجمالي الكفاءات</span><i class="fa-solid fa-users text-navy-700 text-base"></i></div>
+          <div class="text-3xl font-black text-navy-900" id="kpi-members">0</div>
+          <div class="text-[11px] text-emerald-600 font-bold mt-1">عبر 9 شبكات متخصصة</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between text-xs font-bold text-slate-500 mb-2"><span>طلبات الاستقطاب</span><i class="fa-solid fa-user-clock text-amber-500 text-base"></i></div>
+          <div class="text-3xl font-black text-navy-900" id="kpi-apps">0</div>
+          <div class="text-[11px] text-amber-600 font-bold mt-1" id="kpi-apps-sub">0 قيد المعالجة</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between text-xs font-bold text-slate-500 mb-2"><span>المهام والمشاريع</span><i class="fa-solid fa-list-check text-blue-600 text-base"></i></div>
+          <div class="text-3xl font-black text-navy-900" id="kpi-tasks">0</div>
+          <div class="text-[11px] text-blue-600 font-bold mt-1" id="kpi-tasks-sub">0 مكتملة</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between text-xs font-bold text-slate-500 mb-2"><span>مؤشر الأداء العام</span><i class="fa-solid fa-chart-line text-emerald-600 text-base"></i></div>
+          <div class="text-3xl font-black text-navy-900" id="kpi-perf">88%</div>
+          <div class="text-[11px] text-emerald-600 font-bold mt-1">الجودة + الالتزام + الأثر</div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-sm text-navy-900 mb-4">توزيع الأعضاء حسب الشبكات التسع</h3>
+          <canvas id="barChart" height="125"></canvas>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-extrabold text-sm text-navy-900 mb-4">حالة المهام والمشاريع</h3>
+            <div class="max-w-[210px] mx-auto"><canvas id="doughnutChart"></canvas></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center">تتحدث الإحصائيات فورياً مع كل عملية</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: THE 9 NETWORKS -->
+    <section id="tab-networks" class="tab-panel hidden space-y-5">
+      <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4" id="networks-grid"></div>
+    </section>
+
+    <!-- TAB 3: MEMBERSHIPS -->
+    <section id="tab-memberships" class="tab-panel hidden space-y-6">
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+          <h3 class="font-extrabold text-sm text-navy-900 mb-1">تقديم طلب انضمام جديد</h3>
+          <p class="text-[11px] text-slate-500 mb-4">يمر الطلب بمسار مراجعة ومقابلة وتحديد الدور قبل تفعيل العضوية.</p>
+          <form onsubmit="submitApp(event)" class="space-y-3 text-xs">
+            <input id="f-name" required placeholder="الاسم واللقب الكامل" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+            <input id="f-email" required type="email" placeholder="البريد الإلكتروني المهني/الجامعي" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="f-wilaya" required placeholder="الولاية" class="px-3 py-2.5 rounded-xl border border-slate-200" />
+              <input id="f-univ" required placeholder="الجامعة / الهيئة" class="px-3 py-2.5 rounded-xl border border-slate-200" />
+            </div>
+            <select id="f-net" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white"></select>
+            <textarea id="f-skills" required rows="2" placeholder="المهارات والخبرات والاهتمامات..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold transition">إرسال الطلب</button>
+          </form>
+        </div>
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-sm text-navy-900 mb-4">مسار معالجة طلبات العضوية (7 حالات)</h3>
+          <div id="apps-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TASKS (KANBAN + RACI) -->
+    <section id="tab-tasks" class="tab-panel hidden space-y-5">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <form onsubmit="addTask(event)" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+          <input id="t-title" required placeholder="عنوان المهمة أو المشروع..." class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-200" />
+          <select id="t-net" class="px-3 py-2 rounded-xl border border-slate-200 bg-white"></select>
+          <input id="t-r" required placeholder="المنفذ (R)" class="px-3 py-2 rounded-xl border border-slate-200" />
+          <select id="t-prio" class="px-3 py-2 rounded-xl border border-slate-200 bg-white">
+            <option value="عالية">أولوية عالية</option><option value="متوسطة">أولوية متوسطة</option><option value="عادية">عادية</option>
+          </select>
+          <button type="submit" class="py-2 rounded-xl bg-navy-900 text-gold-400 font-extrabold">+ إضافة (RACI)</button>
+        </form>
+      </div>
+      <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4" id="kanban-grid"></div>
+    </section>
+
+    <!-- TAB 5: EVENTS -->
+    <section id="tab-events" class="tab-panel hidden space-y-6">
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+          <h3 class="font-extrabold text-sm text-navy-900 mb-3">برمجة فعالية أو نشاط ميداني</h3>
+          <form onsubmit="addEvent(event)" class="space-y-3 text-xs">
+            <input id="e-title" required placeholder="اسم الفعالية" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+            <input id="e-loc" required placeholder="الموقع (الجامعة / الولاية)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+            <input id="e-date" required type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+            <select id="e-net" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white"></select>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 text-gold-400 font-extrabold">نشر الفعالية</button>
+          </form>
+        </div>
+        <div class="lg:col-span-2 space-y-3" id="events-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: REPORTS -->
+    <section id="tab-reports" class="tab-panel hidden space-y-6">
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+          <h3 class="font-extrabold text-sm text-navy-900 mb-3">رفع تقرير دوري للإدارة المركزية</h3>
+          <form onsubmit="addReport(event)" class="space-y-3 text-xs">
+            <input id="r-title" required placeholder="عنوان التقرير" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+            <select id="r-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
+              <option>تقرير أسبوعي</option><option>تقرير شهري</option><option>تقرير أداء</option><option>تقرير فعالية</option>
+            </select>
+            <select id="r-net" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white"></select>
+            <textarea id="r-kpi" required rows="3" placeholder="المؤشرات القابلة للقياس وأدلة التنفيذ..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 text-gold-400 font-extrabold">إرسال التقرير</button>
+          </form>
+        </div>
+        <div class="lg:col-span-2 space-y-3" id="reports-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: SECURITY & AUDIT LOGS -->
+    <section id="tab-security" class="tab-panel hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <h3 class="font-extrabold text-sm text-navy-900 mb-3">مصفوفة الصلاحيات (RBAC) وعزل البيانات</h3>
+        <table class="w-full text-xs text-right border-collapse">
+          <thead>
+            <tr class="bg-navy-900 text-gold-400">
+              <th class="p-3 rounded-tr-xl">الدور</th><th class="p-3">إدارة الشبكات</th><th class="p-3">العضويات</th><th class="p-3">المهام (RACI)</th><th class="p-3 rounded-tl-xl">الاطلاع على شبكات أخرى</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr><td class="p-3 font-bold">الإدارة العليا</td><td class="p-3 text-emerald-600 font-bold">تحكم شامل</td><td class="p-3">كامل المنظومة</td><td class="p-3">كامل المنظومة</td><td class="p-3 text-emerald-600">مسموح</td></tr>
+            <tr><td class="p-3 font-bold">الإدارة التنفيذية</td><td class="p-3">متابعة وتنسيق</td><td class="p-3">مراجعة وتدقيق</td><td class="p-3">بين الشبكات</td><td class="p-3 text-emerald-600">مسموح</td></tr>
+            <tr><td class="p-3 font-bold">إدارة الشبكة</td><td class="p-3">شبكته فقط</td><td class="p-3">شبكته فقط</td><td class="p-3">داخل شبكته</td><td class="p-3 text-rose-600 font-bold">ممنوع إلا بصلاحية صريحة</td></tr>
+            <tr><td class="p-3 font-bold">الأعضاء</td><td class="p-3">عرض</td><td class="p-3">لا يوجد</td><td class="p-3">تنفيذ المهام</td><td class="p-3 text-rose-600">ممنوع</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="font-extrabold text-sm text-navy-900 mb-3"><i class="fa-solid fa-lock text-gold-600 ml-1"></i> سجل العمليات الحساسة (Audit Logs)</h3>
+        <div id="logs-list" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = 'dz_prime_networks_v2';
+    const INIT = {
+      role: 'super_admin',
+      networks: [
+        { id: 'net_1', name: 'شبكة السفراء الجامعيين', icon: 'fa-graduation-cap', lead: 'أمين بن علي', members: 148, perf: 91, desc: 'تمثيل الأكاديمية داخل الجامعات، استقطاب الطلبة والكفاءات وتنظيم الأنشطة الجامعية.' },
+        { id: 'net_2', name: 'شبكة السفراء الولائيين', icon: 'fa-map-location-dot', lead: 'سارة بوزيد', members: 62, perf: 86, desc: 'توسيع الانتشار الجغرافي عبر الولايات وبناء العلاقات مع الهيئات المحلية.' },
+        { id: 'net_3', name: 'شبكة الأساتذة والأكاديميين', icon: 'fa-chalkboard-user', lead: 'د. كمال منصوري', members: 68, perf: 94, desc: 'إنتاج ومراجعة المحتوى العلمي والتأطير البيداغوجي وتطوير البرامج.' },
+        { id: 'net_4', name: 'شبكة صناع المحتوى الواعدين', icon: 'fa-video', lead: 'يوسف حماني', members: 51, perf: 82, desc: 'إنتاج المحتوى المعرفي والإعلامي وتغطية الأنشطة وتطوير الهوية الإعلامية.' },
+        { id: 'net_5', name: 'شبكة المكونين والخبراء', icon: 'fa-award', lead: 'م. نبيل شريف', members: 44, perf: 95, desc: 'إنشاء البرامج التدريبية وتقديم الدورات والورشات وتقييم المتكونين.' },
+        { id: 'net_6', name: 'شبكة المبتكرين ورواد المشاريع', icon: 'fa-lightbulb', lead: 'مراد بلقاسم', members: 89, perf: 85, desc: 'استقبال الأفكار والمشاريع وتنظيم فرق العمل وربطها بالشركاء والخبراء.' },
+        { id: 'net_7', name: 'شبكة الباحثين والطلبة الباحثين', icon: 'fa-microscope', lead: 'د. ليلى قاسمي', members: 55, perf: 88, desc: 'تنظيم الكفاءات البحثية وتكوين فرق بحث متخصصة وربطها بالقطاع الاقتصادي.' },
+        { id: 'net_8', name: 'شبكة العلاقات والتعاون المؤسسي', icon: 'fa-handshake', lead: 'إسلام ك.', members: 29, perf: 92, desc: 'إدارة العلاقات مع الشركات والجامعات ومتابعة ملفات الاتفاقيات والشراكات.' },
+        { id: 'net_9', name: 'شبكة المساهمين والمتطوعين', icon: 'fa-hands-helping', lead: 'مريم دحماني', members: 124, perf: 87, desc: 'تنظيم المساهمات البشرية واللوجستية وتوزيع المهام التنفيذية وتوثيقها.' }
+      ],
+      apps: [
+        { id: 'APP-101', name: 'أيمن بوزيان', wilaya: 'عنابة', univ: 'جامعة باجي مختار', net: 'net_1', skills: 'تنظيم فعاليات، تواصل جامعي', status: 'جديد' },
+        { id: 'APP-102', name: 'م. ريم بلحاج', wilaya: 'الجزائر', univ: 'ESI', net: 'net_5', skills: 'تطوير ويب، ذكاء اصطناعي، تدريب', status: 'قيد المراجعة' },
+        { id: 'APP-103', name: 'وليد قريشي', wilaya: 'قسنطينة', univ: 'جامعة قسنطينة 3', net: 'net_6', skills: 'ريادة أعمال، نماذج أعمال', status: 'قيد المقابلة' },
+        { id: 'APP-104', name: 'د. سلمى عمراني', wilaya: 'باتنة', univ: 'جامعة باتنة 1', net: 'net_3', skills: 'تأطير أكاديمي، مراجعة مناهج', status: 'مقبول' }
+      ],
+      tasks: [
+        { id: 'T-1', title: 'تنظيم يوم تعريفي بجامعة عنابة', net: 'net_1', r: 'أمين بن علي', a: 'الإدارة التنفيذية', prio: 'عالية', progress: 70, status: 'قيد التنفيذ' },
+        { id: 'T-2', title: 'اعتماد قائمة المكونين للسداسي الثاني', net: 'net_5', r: 'م. نبيل شريف', a: 'إدارة الشبكة', prio: 'عالية', progress: 90, status: 'بانتظار المراجعة' },
+        { id: 'T-3', title: 'مسودة اتفاقية شراكة مع حاضنة أعمال', net: 'net_8', r: 'إسلام ك.', a: 'الإدارة العليا', prio: 'متوسطة', progress: 20, status: 'جديدة' },
+        { id: 'T-4', title: 'تغطية إعلامية لملتقى الابتكار', net: 'net_4', r: 'يوسف حماني', a: 'إدارة الشبكة', prio: 'متوسطة', progress: 100, status: 'مكتملة' }
+      ],
+      events: [
+        { id: 'E-1', title: 'ملتقى الابتكار الطلابي الوطني', loc: 'جامعة باجي مختار - عنابة', date: '2027-01-18', net: 'net_1', count: 192, cap: 250 },
+        { id: 'E-2', title: 'هاكاثون الحلول الرقمية', loc: 'قسنطينة + عن بعد', date: '2027-02-05', net: 'net_6', count: 104, cap: 150 }
+      ],
+      reports: [
+        { id: 'R-1', title: 'التقرير الأسبوعي للسفراء الجامعيين', type: 'تقرير أسبوعي', net: 'net_1', kpi: 'استقطاب 38 طالباً وتنظيم 3 لقاءات تعريفية', date: '2026-12-26' },
+        { id: 'R-2', title: 'تقرير جاهزية المكونين والخبراء', type: 'تقرير أداء', net: 'net_5', kpi: 'اعتماد 14 مكوناً وربطهم عبر API', date: '2026-12-25' }
+      ],
+      logs: [
+        { time: '2026-12-27 00:15', actor: 'الإدارة العليا', action: 'تفعيل مصفوفة الصلاحيات RBAC وعزل بيانات الشبكات' },
+        { time: '2026-12-26 19:30', actor: 'أمين بن علي', action: 'رفع التقرير الأسبوعي R-1 للإدارة المركزية' }
+      ]
+    };
+
+    let barC = null, doughC = null;
+    function getD() { try { return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(JSON.stringify(INIT)); } catch { return JSON.parse(JSON.stringify(INIT)); } }
+    function saveD(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+    function resetData() { localStorage.setItem(KEY, JSON.stringify(INIT)); location.reload(); }
+    function logAct(action) {
+      const d = getD();
+      const roleLabels = { super_admin: 'الإدارة العليا', executive: 'الإدارة التنفيذية', net_lead: 'مسؤول شبكة', member: 'عضو نشط' };
+      d.logs.unshift({ time: new Date().toISOString().slice(0,16).replace('T',' '), actor: roleLabels[d.role], action });
+      saveD(d);
+    }
+    function netName(d, id) { const n = d.networks.find(x => x.id === id); return n ? n.name : 'عام'; }
+
+    function changeRole(r) {
+      const d = getD(); d.role = r; saveD(d);
+      logAct('تبديل جلسة الصلاحيات إلى: ' + r);
+      renderAll();
+    }
+
+    function openTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('#sb-menu button').forEach(b => b.classList.remove('nav-active'));
+      const nb = document.getElementById('nav-' + id); if (nb) nb.classList.add('nav-active');
+      const map = {
+        dashboard: ['لوحة القيادة المركزية', 'متابعة حية لأداء الشبكات التسع والعضويات والمشاريع'],
+        networks: ['الشبكات التسع التابعة للمنظومة', 'هياكل منظمة بأهداف ومسؤوليات ومخرجات قابلة للقياس'],
+        memberships: ['نظام العضويات والاستقطاب', 'إدارة طلبات الانضمام والمقابلات وتفعيل العضويات'],
+        tasks: ['إدارة المهام والمشاريع (Kanban + RACI)', 'توزيع المسؤوليات ومتابعة نسب الإنجاز'],
+        events: ['إدارة الأنشطة والفعاليات', 'تنظيم الفعاليات الجامعية والولائية وتوثيق الحضور'],
+        reports: ['التقارير وقياس الأداء', 'مقارنة أداء الشبكات وفق مؤشرات قابلة للقياس'],
+        security: ['الأمن والخصوصية وAudit Logs', 'نظام الصلاحيات RBAC وسجل العمليات الحساسة']
+      };
+      document.getElementById('hdr-title').textContent = map[id][0];
+      document.getElementById('hdr-sub').textContent = map[id][1];
+      renderAll();
+    }
+
+    function renderAll(q = '') {
+      const d = getD();
+      document.getElementById('role-switcher').value = d.role;
+      const roleLabels = { super_admin: 'الإدارة العليا', executive: 'الإدارة التنفيذية', net_lead: 'مسؤول شبكة (السفراء)', member: 'عضو نشط' };
+      document.getElementById('role-badge').textContent = roleLabels[d.role];
+      document.getElementById('isolation-banner').classList.toggle('hidden', d.role !== 'net_lead');
+
+      // Populate selects once
+      ['f-net','t-net','e-net','r-net'].forEach(sid => {
+        const s = document.getElementById(sid);
+        if (s && s.options.length === 0) {
+          d.networks.forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.name; s.appendChild(o); });
+        }
+      });
+
+      const isolated = d.role === 'net_lead';
+      const visNets = isolated ? d.networks.filter(n => n.id === 'net_1') : d.networks;
+      const visApps = isolated ? d.apps.filter(a => a.net === 'net_1') : d.apps;
+      const visTasks = isolated ? d.tasks.filter(t => t.net === 'net_1') : d.tasks;
+      const term = q.trim().toLowerCase();
+
+      // KPIs
+      document.getElementById('kpi-members').textContent = visNets.reduce((s, n) => s + n.members, 0);
+      document.getElementById('kpi-apps').textContent = visApps.length;
+      document.getElementById('kpi-apps-sub').textContent = visApps.filter(a => a.status !== 'مقبول' && a.status !== 'مرفوض').length + ' قيد المعالجة';
+      document.getElementById('kpi-tasks').textContent = visTasks.length;
+      document.getElementById('kpi-tasks-sub').textContent = visTasks.filter(t => t.status === 'مكتملة').length + ' مكتملة';
+      document.getElementById('kpi-perf').textContent = Math.round(visNets.reduce((s, n) => s + n.perf, 0) / visNets.length) + '%';
+
+      // Charts
+      const bCtx = document.getElementById('barChart');
+      if (bCtx) {
+        if (barC) barC.destroy();
+        barC = new Chart(bCtx, {
+          type: 'bar',
+          data: { labels: visNets.map(n => n.name.replace('شبكة ','')), datasets: [{ data: visNets.map(n => n.members), backgroundColor: '#0B1F3A', hoverBackgroundColor: '#C9A227', borderRadius: 8 }] },
+          options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+      }
+      const dCtx = document.getElementById('doughnutChart');
+      if (dCtx) {
+        if (doughC) doughC.destroy();
+        const cols = ['جديدة','قيد التنفيذ','بانتظار المراجعة','مكتملة'];
+        doughC = new Chart(dCtx, {
+          type: 'doughnut',
+          data: { labels: cols, datasets: [{ data: cols.map(c => visTasks.filter(t => t.status === c).length), backgroundColor: ['#94a3b8','#2563eb','#d97706','#10b981'] }] },
+          options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 10 } } } } }
+        });
+      }
+
+      // Networks grid
+      document.getElementById('networks-grid').innerHTML = visNets.filter(n => !term || n.name.toLowerCase().includes(term)).map(n => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 card-hover flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <div class="w-11 h-11 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center text-lg"><i class="fa-solid ${n.icon}"></i></div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">أداء ${n.perf}%</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-navy-900 mb-1">${n.name}</h3>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">${n.desc}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex justify-between text-xs">
+            <span class="text-slate-600"><i class="fa-solid fa-user-tie text-gold-600 ml-1"></i> ${n.lead}</span>
+            <span class="font-black text-navy-900">${n.members} عضو</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Apps list
+      document.getElementById('apps-list').innerHTML = visApps.map(a => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between items-center gap-3 text-xs">
+          <div>
+            <div class="font-extrabold text-navy-900">${a.name} <span class="mr-1 px-2 py-0.5 rounded-full text-[10px] ${a.status==='مقبول'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}">${a.status}</span></div>
+            <div class="text-slate-600 mt-0.5">${netName(d, a.net)} • ${a.wilaya} (${a.univ})</div>
+            <div class="text-[11px] text-slate-500">المهارات: ${a.skills}</div>
+          </div>
+          <select onchange="setAppStatus('${a.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs">
+            ${['جديد','قيد المراجعة','بانتظار معلومات إضافية','قيد المقابلة','مقبول','مرفوض','مؤجل'].map(s => `<option ${a.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+
+      // Kanban
+      const cols = ['جديدة','قيد التنفيذ','بانتظار المراجعة','مكتملة'];
+      document.getElementById('kanban-grid').innerHTML = cols.map(c => {
+        const items = visTasks.filter(t => t.status === c && (!term || t.title.toLowerCase().includes(term)));
+        return `
+        <div class="bg-slate-200/70 p-3.5 rounded-2xl">
+          <div class="flex justify-between items-center mb-3"><span class="font-extrabold text-xs text-navy-900">${c}</span><span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-black">${items.length}</span></div>
+          <div class="space-y-2.5">
+            ${items.map(t => `
+              <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2 text-xs">
+                <div class="flex justify-between gap-2"><span class="font-extrabold text-navy-900">${t.title}</span><span class="px-1.5 py-0.5 rounded bg-navy-900/10 text-[10px] font-bold">${t.prio}</span></div>
+                <div class="text-[11px] text-slate-500">${netName(d, t.net)} • R: <strong>${t.r}</strong> • A: ${t.a}</div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-gold-500" style="width:${t.progress}%"></div></div>
+                <select onchange="moveTask('${t.id}', this.value)" class="w-full text-[10px] border border-slate-200 rounded-lg px-2 py-1 bg-slate-50 font-bold">
+                  ${cols.map(x => `<option value="${x}" ${t.status===x?'selected':''}>نقل إلى: ${x}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }).join('');
+
+      // Events
+      document.getElementById('events-list').innerHTML = d.events.map(e => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap justify-between items-center gap-3 text-xs">
+          <div>
+            <h4 class="font-extrabold text-sm text-navy-900">${e.title}</h4>
+            <p class="text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-gold-600 ml-1"></i> ${e.loc} • ${e.date}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-navy-900">${e.count} / ${e.cap}</span>
+            <button onclick="regEvent('${e.id}')" class="px-3.5 py-1.5 rounded-xl bg-navy-900 text-gold-400 font-bold">تسجيل حضور</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Reports
+      document.getElementById('reports-list').innerHTML = d.reports.map(r => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-xs">
+          <div class="flex justify-between font-extrabold text-navy-900 mb-1"><span>${r.title}</span><span class="text-emerald-700">${r.type}</span></div>
+          <p class="text-slate-600 mb-1.5">${r.kpi}</p>
+          <div class="text-[11px] text-slate-400">${netName(d, r.net)} • ${r.date}</div>
+        </div>
+      `).join('');
+
+      // Logs
+      document.getElementById('logs-list').innerHTML = d.logs.map(l => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between gap-2">
+          <strong class="text-navy-900">${l.action}</strong>
+          <span class="text-slate-500">${l.actor} • ${l.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function submitApp(e) {
+      e.preventDefault();
+      const d = getD();
+      const a = { id: 'APP-'+(101+d.apps.length), name: document.getElementById('f-name').value, wilaya: document.getElementById('f-wilaya').value, univ: document.getElementById('f-univ').value, net: document.getElementById('f-net').value, skills: document.getElementById('f-skills').value, status: 'جديد' };
+      d.apps.unshift(a); saveD(d); logAct('طلب عضوية جديد: ' + a.name); e.target.reset(); renderAll();
+    }
+    function setAppStatus(id, st) {
+      const d = getD(); const a = d.apps.find(x => x.id === id);
+      if (!a) return;
+      if (st === 'مقبول' && a.status !== 'مقبول') { const n = d.networks.find(x => x.id === a.net); if (n) n.members++; }
+      a.status = st; saveD(d); logAct(`تحديث طلب ${a.name} إلى (${st})`); renderAll();
+    }
+    function addTask(e) {
+      e.preventDefault();
+      const d = getD();
+      const t = { id: 'T-'+(d.tasks.length+1), title: document.getElementById('t-title').value, net: document.getElementById('t-net').value, r: document.getElementById('t-r').value, a: 'إدارة الشبكة', prio: document.getElementById('t-prio').value, progress: 15, status: 'جديدة' };
+      d.tasks.unshift(t); saveD(d); logAct('إضافة مهمة: ' + t.title); e.target.reset(); renderAll();
+    }
+    function moveTask(id, st) {
+      const d = getD(); const t = d.tasks.find(x => x.id === id);
+      if (t) { t.status = st; t.progress = st==='مكتملة'?100:st==='بانتظار المراجعة'?85:st==='قيد التنفيذ'?50:15; saveD(d); logAct(`نقل المهمة "${t.title}" إلى (${st})`); renderAll(); }
+    }
+    function addEvent(e) {
+      e.preventDefault();
+      const d = getD();
+      d.events.unshift({ id: 'E-'+(d.events.length+1), title: document.getElementById('e-title').value, loc: document.getElementById('e-loc').value, date: document.getElementById('e-date').value, net: document.getElementById('e-net').value, count: 1, cap: 200 });
+      saveD(d); logAct('إنشاء فعالية: ' + document.getElementById('e-title').value); e.target.reset(); renderAll();
+    }
+    function regEvent(id) { const d = getD(); const ev = d.events.find(x => x.id === id); if (ev) { ev.count++; saveD(d); renderAll(); } }
+    function addReport(e) {
+      e.preventDefault();
+      const d = getD();
+      d.reports.unshift({ id: 'R-'+(d.reports.length+1), title: document.getElementById('r-title').value, type: document.getElementById('r-type').value, net: document.getElementById('r-net').value, kpi: document.getElementById('r-kpi').value, date: new Date().toISOString().slice(0,10) });
+      saveD(d); logAct('رفع تقرير دوري: ' + document.getElementById('r-title').value); e.target.reset(); renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
